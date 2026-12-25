@@ -4,178 +4,356 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#10172b">
 <meta name="takprodam-verification" content="8ae62ede-a6b2-4ba0-81a3-0bf0c950016b">
-<title>FINDORA — Умный поиск товаров</title>
+<title>FINDORA — Находи лучшее</title>
 <style>
-:root{--blue:#315cf5;--ink:#172033;--muted:#788196;--bg:#f5f7fb;--line:#e9edf4;--green:#159b65}
+:root{
+ --blue:#4169ff;
+ --blue2:#6c87ff;
+ --ink:#17213a;
+ --muted:#7d879e;
+ --bg:#f4f6fb;
+ --line:#e9edf5;
+ --white:#fff;
+ --green:#159b65;
+ --dark:#10172b;
+ --shadow:0 8px 30px rgba(27,43,82,.07);
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input,select{font:inherit}button{cursor:pointer}
-header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
-.top{max-width:1180px;margin:auto;padding:14px 18px;display:flex;align-items:center;gap:18px}
-.logo{font-size:26px;font-weight:950;letter-spacing:-1.5px;color:var(--blue);white-space:nowrap}
+body{
+ margin:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:20;background:#fff;
+ border-bottom:1px solid var(--line);
+}
+.top{
+ max-width:1240px;margin:auto;padding:15px 20px;
+ display:flex;align-items:center;gap:22px;
+}
+.logo{
+ font-size:28px;font-weight:950;letter-spacing:-1.7px;
+ color:var(--blue);white-space:nowrap;
+}
 .logo span{color:var(--ink)}
-.search{flex:1;display:flex;background:#f3f5fa;border-radius:13px;overflow:hidden}
-.search input{width:100%;border:0;background:none;padding:14px;outline:none}
-.search button{border:0;background:var(--blue);color:white;padding:0 20px;font-weight:750}
-.top button{border:0;background:none;font-weight:700;color:#46516a}
-main{max-width:1180px;margin:auto;padding:22px 18px 100px}
-.hero{background:linear-gradient(115deg,#315cf5,#6985ff);color:white;border-radius:23px;padding:34px}
-.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px;letter-spacing:-1.4px}
-.hero p{margin:0;color:#e7ecff;line-height:1.5;max-width:550px}
-.hero small{display:inline-block;margin-top:20px;background:#ffffff22;padding:9px 13px;border-radius:10px}
-.head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:28px 0 14px}
-h2{font-size:22px;margin:0}
-.muted{color:var(--muted);font-size:12px}
-.categories{display:flex;gap:8px;overflow:auto;padding-bottom:9px;scrollbar-width:none}
-.categories button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:11px;padding:11px 15px;color:#4b566c;font-weight:650}
-.categories button.active{background:var(--blue);color:white;border-color:var(--blue)}
-.filters{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
-.filters select{border:1px solid var(--line);background:white;border-radius:10px;padding:11px;min-width:140px;color:#46516a}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden}
-.photo{height:170px;background:linear-gradient(145deg,#f0f3fa,#e7ecf7);display:grid;place-items:center;position:relative;overflow:hidden}
+.search{
+ flex:1;display:flex;background:#f2f4fa;
+ border:1px solid transparent;border-radius:14px;overflow:hidden;
+}
+.search:focus-within{border-color:#b9c7ff;background:#fff}
+.search input{
+ width:100%;border:0;background:transparent;
+ outline:none;padding:14px 16px;min-width:0;
+}
+.search button{
+ border:0;background:var(--blue);color:white;
+ padding:0 23px;font-weight:800;
+}
+.top-action{
+ border:0;background:transparent;color:#4b5670;
+ font-weight:750;white-space:nowrap;
+}
+main{max-width:1240px;margin:auto;padding:24px 20px 110px}
+.hero{
+ background:linear-gradient(120deg,#10172b,#253d83 60%,#4169ff);
+ border-radius:27px;color:#fff;padding:42px;
+ position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"";position:absolute;width:310px;height:310px;
+ right:4%;top:-120px;border:1px solid #ffffff24;
+ border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06;
+}
+.hero-content{position:relative;z-index:1;max-width:620px}
+.hero-label{
+ display:inline-block;padding:8px 12px;border-radius:9px;
+ background:#ffffff19;color:#dce4ff;font-size:12px;font-weight:800;
+ letter-spacing:.5px;
+}
+.hero h1{
+ font-size:clamp(34px,5vw,55px);line-height:1.04;
+ letter-spacing:-2px;margin:20px 0 14px;
+}
+.hero p{font-size:16px;line-height:1.6;color:#dce4ff;margin:0;max-width:510px}
+.hero-bottom{margin-top:25px;display:flex;gap:10px;flex-wrap:wrap}
+.hero-bottom span{
+ padding:10px 13px;border-radius:10px;
+ background:#ffffff13;color:#fff;font-size:12px;font-weight:700;
+}
+.section-head{
+ display:flex;align-items:end;justify-content:space-between;
+ gap:12px;margin:32px 0 16px;
+}
+.section-head h2{font-size:25px;letter-spacing:-.7px;margin:0}
+.section-head p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.count{font-size:12px;color:var(--muted);text-align:right}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;padding-bottom:7px;
+ scrollbar-width:none;
+}
+.categories button{
+ white-space:nowrap;background:#fff;border:1px solid var(--line);
+ color:#4d5871;border-radius:12px;padding:12px 16px;font-weight:750;
+}
+.categories button.active{
+ color:white;background:var(--blue);border-color:var(--blue);
+ box-shadow:0 5px 14px #4169ff35;
+}
+.filters{
+ display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 19px;
+}
+.filters select{
+ background:white;border:1px solid var(--line);
+ border-radius:11px;padding:12px 14px;color:#45516b;
+ min-width:150px;outline:none;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+}
+.card{
+ background:white;border:1px solid var(--line);
+ border-radius:19px;overflow:hidden;min-width:0;
+ transition:transform .2s,box-shadow .2s;
+}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.photo{
+ height:190px;background:#f7f8fc;position:relative;
+ display:grid;place-items:center;overflow:hidden;
+}
 .photo img{width:100%;height:100%;object-fit:contain;background:white}
-.heart{position:absolute;right:10px;top:10px;border:0;background:white;border-radius:50%;width:35px;height:35px;font-size:18px;box-shadow:0 2px 8px #0001}
-.body{padding:13px}
-.tag{font-size:11px;color:var(--blue);font-weight:800;text-transform:uppercase}
-.body h3{font-size:15px;line-height:1.35;min-height:40px;margin:7px 0}
-.price{font-size:21px;font-weight:900}
-.price-label{font-size:11px;color:var(--green);font-weight:750;margin-top:3px}
-.store-count{font-size:12px;color:var(--muted);margin-top:8px}
-.ad-label{font-size:10px;color:#80622a;background:#fff8e8;padding:5px 7px;border-radius:6px;display:inline-block;margin-top:8px}
-.actions{display:flex;gap:7px;margin-top:12px}
-.btn{border:0;border-radius:10px;padding:10px 12px;font-weight:750}
-.primary{background:var(--blue);color:white;flex:1}
-.light{background:#f0f3fa;color:#35415b}
-.panel{display:none;background:white;border:1px solid var(--line);border-radius:17px;padding:18px;margin-top:18px}
+.photo-placeholder{font-size:45px}
+.heart{
+ position:absolute;right:11px;top:11px;
+ width:38px;height:38px;border:0;border-radius:50%;
+ background:#fff;font-size:19px;box-shadow:0 3px 12px #0001;
+}
+.body{padding:14px}
+.tag{
+ font-size:10px;color:var(--blue);font-weight:850;
+ text-transform:uppercase;letter-spacing:.5px;
+}
+.body h3{
+ font-size:14px;line-height:1.4;margin:8px 0 12px;
+ min-height:40px;font-weight:700;
+}
+.price{font-size:22px;font-weight:950;letter-spacing:-.5px}
+.price-label{font-size:12px;color:var(--green);font-weight:800;margin-top:5px}
+.store-count{font-size:11px;color:var(--muted);margin-top:9px}
+.ad-label{
+ display:inline-block;margin-top:10px;
+ background:#fff6e5;color:#866321;
+ padding:5px 8px;border-radius:6px;font-size:10px;font-weight:750;
+}
+.actions{display:flex;gap:8px;margin-top:13px}
+.btn{
+ border:0;border-radius:10px;padding:11px 13px;font-weight:800;
+}
+.primary{background:var(--blue);color:#fff;flex:1}
+.primary:disabled{opacity:.55}
+.light{background:#f0f3fa;color:#46516b}
+.panel{
+ display:none;background:white;border:1px solid var(--line);
+ border-radius:19px;padding:20px;margin-top:20px;
+}
 .panel.show{display:block}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
-.offer{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.panel-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:16px;
+}
+.panel-head h2{font-size:21px;margin:0}
+.offer{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;border-top:1px solid var(--line);padding:16px 0;
+}
 .offer strong{display:block}
-.offer small{color:var(--muted)}
+.offer small{display:block;color:var(--muted);margin-top:4px}
 .offer-right{text-align:right;white-space:nowrap}
-.offer-price{font-size:18px;font-weight:850}
-.offer a{display:inline-block;margin-top:7px;background:var(--blue);color:white;padding:9px 13px;border-radius:9px;font-size:12px;font-weight:750;text-decoration:none}
-.legal{margin-top:12px;background:#fff8e8;border:1px solid #f0dfb8;border-radius:9px;padding:10px;color:#80622a;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
-.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-.spec{background:#f5f7fb;border-radius:9px;padding:10px;font-size:12px}
-.spec b{display:block;margin-bottom:3px}
+.offer-price{font-size:21px;font-weight:900}
+.offer a{
+ display:inline-block;margin-top:8px;background:var(--blue);
+ color:white;padding:11px 15px;border-radius:10px;
+ font-size:12px;font-weight:800;text-decoration:none;
+}
+.legal{
+ margin-top:12px;background:#fff8e9;border:1px solid #f0dfb8;
+ border-radius:10px;padding:12px;color:#80622a;
+ font-size:12px;line-height:1.6;overflow-wrap:anywhere;
+}
+.notice{
+ margin-top:30px;background:#fff;border:1px solid var(--line);
+ border-radius:15px;padding:17px;color:#68738a;
+ font-size:12px;line-height:1.7;
+}
+.notice b{color:#293550}
+.empty,.status{
+ text-align:center;padding:35px 15px;color:var(--muted);
+ grid-column:1/-1;
+}
+.status{font-size:13px}
+.more-wrap{text-align:center;margin:25px 0}
+#more{display:none;padding:14px 26px}
 .table-wrap{overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}
-.notice{margin-top:22px;padding:14px 16px;background:#fff8e8;border:1px solid #f0dfb8;border-radius:12px;color:#80622a;font-size:12px;line-height:1.55}
-.empty{text-align:center;padding:35px;color:var(--muted);grid-column:1/-1}
-.status{text-align:center;padding:20px;color:var(--muted);font-size:13px}
-.more-wrap{text-align:center;margin:22px 0}
-#more{display:none;padding:13px 25px}
-footer{background:white;border-top:1px solid var(--line);padding:25px;text-align:center;color:var(--muted);font-size:12px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+footer{
+ background:var(--dark);color:#aab3c8;text-align:center;
+ padding:30px 18px;font-size:12px;
+}
+footer .logo{color:#8da4ff}
+footer .logo span{color:#fff}
+footer p{margin:8px 0}
 nav{display:none}
-@media(max-width:850px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){
+@media(max-width:950px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:650px){
  .top{padding:11px;gap:10px;flex-wrap:wrap}
+ .logo{font-size:24px}
  .search{order:3;flex-basis:100%}
- main{padding:14px 11px 95px}
- .hero{padding:26px 21px}
+ .search input{padding:12px}
+ .top-action{font-size:12px}
+ main{padding:14px 11px 100px}
+ .hero{padding:27px 21px;border-radius:21px}
+ .hero h1{letter-spacing:-1.2px}
+ .hero p{font-size:14px}
+ .hero:after{right:-180px}
+ .section-head{margin:25px 0 14px}
+ .section-head h2{font-size:21px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
- .photo{height:125px}
+ .photo{height:135px}
  .body{padding:10px}
- .body h3{font-size:14px}
+ .body h3{font-size:13px;min-height:54px}
  .price{font-size:18px}
- .actions .btn{font-size:11px;padding:9px 7px}
- .filters select{flex:1;min-width:0}
- nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:20}
- nav button{border:0;background:none;color:#68738a;font-size:11px}
- nav b{display:block;font-size:19px}
+ .actions{gap:6px}
+ .actions .btn{font-size:11px;padding:10px 7px}
+ .filters select{flex:1;min-width:0;padding:11px 8px;font-size:12px}
+ .panel{padding:13px}
+ .offer{align-items:flex-start}
+ .offer-price{font-size:17px}
+ nav{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  background:#fff;border-top:1px solid var(--line);
+  justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));
+  z-index:30;
+ }
+ nav button{border:0;background:none;color:#65718a;font-size:10px}
+ nav b{display:block;font-size:20px;margin-bottom:3px}
 }
 </style>
 </head>
 <body>
+
 <header>
-<div class="top">
- <div class="logo">FIN<span>DORA</span></div>
- <div class="search">
-  <input id="q" placeholder="Найти товар или модель..." oninput="render()">
-  <button onclick="render()">Найти</button>
+ <div class="top">
+  <div class="logo">FIN<span>DORA</span></div>
+  <div class="search">
+   <input id="q" placeholder="Найти товар или модель..." oninput="render()">
+   <button onclick="render()">Найти</button>
+  </div>
+  <button class="top-action" onclick="page('favorites')">♡ Избранное</button>
+  <button class="top-action" onclick="page('compare')">⇄ Сравнить</button>
  </div>
- <button onclick="page('favorites')">♡ Избранное</button>
- <button onclick="page('compare')">⇄ Сравнить</button>
-</div>
 </header>
 
 <main>
-<section class="hero" id="hero">
- <h1>Находи больше.<br>Покупай умнее.</h1>
- <p>Сравнивай предложения разных магазинов в одном месте. Выбирай товары с умом.</p>
- <small>✦ Реальные предложения магазинов</small>
-</section>
+ <section class="hero" id="hero">
+  <div class="hero-content">
+   <span class="hero-label">УМНЫЙ ПОИСК ТОВАРОВ</span>
+   <h1>Находи лучшее.<br>Покупай умнее.</h1>
+   <p>Сравнивай товары, изучай предложения магазинов и выбирай то, что действительно подходит тебе.</p>
+   <div class="hero-bottom">
+    <span>✦ Ozon</span>
+    <span>✦ Wildberries</span>
+    <span>✦ Удобный поиск</span>
+   </div>
+  </div>
+ </section>
 
-<div class="head">
- <h2 id="heading">Каталог товаров</h2>
- <span class="muted" id="count"></span>
-</div>
+ <div class="section-head">
+  <div>
+   <h2 id="heading">Каталог товаров</h2>
+   <p>Подбирай товары под свои задачи</p>
+  </div>
+  <span class="count" id="count"></span>
+ </div>
 
-<div class="categories" id="categories">
- <button class="active" onclick="setCat('Все',this)">Все товары</button>
- <button onclick="setCat('Электроника',this)">🎧 Электроника</button>
- <button onclick="setCat('Дом',this)">🏠 Дом</button>
- <button onclick="setCat('Авто',this)">🚗 Авто</button>
- <button onclick="setCat('Спорт',this)">💪 Спорт</button>
- <button onclick="setCat('Путешествия',this)">✈️ Путешествия</button>
-</div>
+ <div class="categories" id="categories">
+  <button class="active" onclick="setCat('Все',this)">Все товары</button>
+  <button onclick="setCat('Электроника',this)">🎧 Электроника</button>
+  <button onclick="setCat('Дом',this)">🏠 Дом</button>
+  <button onclick="setCat('Авто',this)">🚗 Авто</button>
+  <button onclick="setCat('Спорт',this)">💪 Спорт</button>
+  <button onclick="setCat('Путешествия',this)">✈️ Путешествия</button>
+ </div>
 
-<div class="filters" id="filters">
- <select id="sort" onchange="render()">
-  <option value="popular">Сначала интересные</option>
-  <option value="cheap">Сначала дешевле</option>
-  <option value="expensive">Сначала дороже</option>
-  <option value="name">По названию</option>
- </select>
- <select id="max" onchange="render()">
-  <option value="all">Любая цена</option>
-  <option value="1000">До 1 000 ₽</option>
-  <option value="3000">До 3 000 ₽</option>
-  <option value="5000">До 5 000 ₽</option>
-  <option value="10000">До 10 000 ₽</option>
- </select>
- <select id="shop" onchange="render()">
-  <option value="all">Все магазины</option>
-  <option value="Ozon">Ozon</option>
-  <option value="Wildberries">Wildberries</option>
- </select>
-</div>
+ <div class="filters" id="filters">
+  <select id="sort" onchange="render()">
+   <option value="popular">Сначала интересные</option>
+   <option value="cheap">Сначала дешевле</option>
+   <option value="expensive">Сначала дороже</option>
+   <option value="name">По названию</option>
+  </select>
+  <select id="max" onchange="render()">
+   <option value="all">Любая цена</option>
+   <option value="1000">До 1 000 ₽</option>
+   <option value="3000">До 3 000 ₽</option>
+   <option value="5000">До 5 000 ₽</option>
+   <option value="10000">До 10 000 ₽</option>
+  </select>
+  <select id="shop" onchange="render()">
+   <option value="all">Все магазины</option>
+   <option value="Ozon">Ozon</option>
+   <option value="Wildberries">Wildberries</option>
+  </select>
+ </div>
 
-<div class="grid" id="products">
- <div class="status">Загружаем реальные товары FINDORA...</div>
-</div>
-<div class="more-wrap">
- <button class="btn primary" id="more" onclick="loadProducts()">Показать ещё товары</button>
-</div>
+ <div class="grid" id="products">
+  <div class="status">Загружаем реальные товары FINDORA...</div>
+ </div>
 
-<section class="panel" id="offers">
- <div class="panel-head"><h2 id="offerTitle">Предложение</h2><button class="btn light" onclick="closePanel('offers')">Закрыть ✕</button></div>
- <div id="offerBody"></div>
-</section>
+ <div class="more-wrap">
+  <button class="btn primary" id="more" onclick="loadProducts()">Показать ещё товары</button>
+ </div>
 
-<section class="panel" id="favorites">
- <div class="panel-head"><h2>Избранное</h2><button class="btn light" onclick="page('catalog')">В каталог</button></div>
- <div class="grid" id="favoriteGrid"></div>
-</section>
+ <section class="panel" id="offers">
+  <div class="panel-head">
+   <h2 id="offerTitle">Предложение</h2>
+   <button class="btn light" onclick="closePanel('offers')">Закрыть ✕</button>
+  </div>
+  <div id="offerBody"></div>
+ </section>
 
-<section class="panel" id="compare">
- <div class="panel-head"><h2>Сравнение товаров</h2><button class="btn light" onclick="page('catalog')">В каталог</button></div>
- <div id="compareBody"></div>
-</section>
+ <section class="panel" id="favorites">
+  <div class="panel-head">
+   <h2>Избранное</h2>
+   <button class="btn light" onclick="page('catalog')">В каталог</button>
+  </div>
+  <div class="grid" id="favoriteGrid"></div>
+ </section>
 
-<div class="notice">
- <b>Реклама.</b> FINDORA — сервис поиска и сравнения товаров, не являющийся продавцом. Информация о товарах и ценах поступает от партнёрского источника и может изменяться. Перед покупкой проверяйте актуальную цену и условия на сайте магазина. Данные рекламодателя и erid показываются в карточке предложения.
-</div>
+ <section class="panel" id="compare">
+  <div class="panel-head">
+   <h2>Сравнение товаров</h2>
+   <button class="btn light" onclick="page('catalog')">В каталог</button>
+  </div>
+  <div id="compareBody"></div>
+ </section>
+
+ <div class="notice">
+  <b>Реклама.</b> FINDORA — сервис поиска и сравнения товаров, не являющийся продавцом.
+  Информация о товарах и ценах поступает от партнёрского источника и может изменяться.
+  Перед покупкой проверяйте актуальную цену и условия на сайте магазина.
+  Информация о рекламодателе и erid отображается в карточке предложения, если она предоставлена партнёром.
+ </div>
 </main>
 
 <footer>
- <div class="logo">FINDORA</div>
- <p>Находи больше. Покупай умнее.</p>
+ <div class="logo">FIN<span>DORA</span></div>
+ <p>Находи лучшее. Покупай умнее.</p>
  <p>Сервис поиска и сравнения товаров. Не является продавцом.</p>
  © 2026 FINDORA
 </footer>
@@ -190,7 +368,7 @@ nav{display:none}
 <script>
 const API="https://findora-ai.tyhv4przjp.workers.dev";
 const SOURCE_ID=26552;
-const LIMIT=50;
+const LIMIT=5;
 const MARKETS=["ozon","wildberries"];
 
 let catalog=[];
@@ -204,27 +382,42 @@ let favorites=readStorage("fd_favorites");
 let compared=readStorage("fd_compare");
 
 function readStorage(key){
- try{return JSON.parse(localStorage.getItem(key)||"[]")}catch(e){return []}
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"[]");
+  return Array.isArray(value)?value:[];
+ }catch(e){return []}
 }
+
 function save(){
  try{
   localStorage.setItem("fd_favorites",JSON.stringify(favorites));
   localStorage.setItem("fd_compare",JSON.stringify(compared));
  }catch(e){}
 }
+
 function esc(v){
  return String(v??"").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
+function safeUrl(v){
+ try{
+  const u=new URL(String(v||""));
+  return ["https:","http:"].includes(u.protocol)?u.href:"";
+ }catch(e){return ""}
+}
+
 function money(v){
  return Number(v).toLocaleString("ru-RU")+" ₽";
 }
+
 function shopName(s){
  return s||"Магазин";
 }
+
 function mapCategory(raw){
- let s=String(raw||"").toLowerCase();
+ const s=String(raw||"").toLowerCase();
  if(/электрон|телефон|смартфон|компьютер|наушник|аудио|бытовая техника/.test(s))return "Электроника";
  if(/авто|автомобил|машин|шины|запчаст/.test(s))return "Авто";
  if(/спорт|фитнес|трениров|спортивн/.test(s))return "Спорт";
@@ -232,6 +425,7 @@ function mapCategory(raw){
  if(/дом|мебель|кухн|ванн|интерьер|строитель|отделоч|освещен|хранение/.test(s))return "Дом";
  return "Другое";
 }
+
 function normalize(p){
  return {
   id:String(p.id||p.product_id||Math.random()),
@@ -240,20 +434,20 @@ function normalize(p){
   group:mapCategory(p.product_category),
   shop:String(p.marketplace_title||p.store_title||"Магазин"),
   price:Number(p.price)||0,
-  image:String(p.image_url||""),
-  url:String(p.tracking_link||""),
+  image:safeUrl(p.image_url),
+  url:safeUrl(p.tracking_link||p.external_link),
   legal:String(p.legal_text||"Реклама"),
   sku:String(p.sku||""),
   productId:String(p.product_id||"")
  };
 }
-function minPrice(p){return p.price||0}
 
 async function loadProducts(){
  if(loading)return;
- if(catalog.length>=totalCount&&totalCount>0)return;
+ if(totalCount>0&&catalog.length>=totalCount)return;
 
  loading=true;
+ loadError="";
  updateMore();
 
  if(!catalog.length){
@@ -262,11 +456,16 @@ async function loadProducts(){
  }
 
  try{
-  const results=await Promise.all(MARKETS.map(async market=>{
+  let incoming=[];
+  let newTotal=0;
+
+  // Запрашиваем площадки последовательно, чтобы не перегружать API.
+  for(const market of MARKETS){
    const url=API+"/api/products?source_id="+SOURCE_ID+
     "&marketplace="+market+"&page="+apiPage+"&limit="+LIMIT;
 
    const response=await fetch(url,{cache:"no-store"});
+
    if(!response.ok){
     throw new Error("Ошибка сервера "+market+": "+response.status);
    }
@@ -274,28 +473,32 @@ async function loadProducts(){
    const data=await response.json();
 
    if(!data.success||!Array.isArray(data.items)){
-    throw new Error("Ошибка получения товаров "+market);
+    throw new Error("Некорректный ответ "+market);
    }
 
-   return data;
-  }));
+   incoming.push(...data.items);
+   newTotal+=Number(data.total_count)||0;
+  }
 
-  const incoming=results.flatMap(data=>data.items).map(normalize);
+  const products=incoming.map(normalize);
   const known=new Set(catalog.map(x=>x.id));
 
-  incoming.forEach(p=>{
+  products.forEach(p=>{
    if(!known.has(p.id)){
     catalog.push(p);
     known.add(p.id);
    }
   });
 
-  totalCount=results.reduce((sum,data)=>
-   sum+(Number(data.total_count)||0),0);
-
+  totalCount=newTotal;
   apiPage++;
   loadError="";
   render();
+
+  if(!catalog.length){
+   document.getElementById("products").innerHTML=
+    '<div class="empty">Пока нет доступных товаров.</div>';
+  }
 
  }catch(e){
   loadError=e.message||"Не удалось загрузить товары";
@@ -325,7 +528,9 @@ function filtered(){
 
  let arr=catalog.filter(p=>
   (category==="Все"||p.group===category)&&
-  (p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||p.shop.toLowerCase().includes(q))&&
+  (p.name.toLowerCase().includes(q)||
+   p.category.toLowerCase().includes(q)||
+   p.shop.toLowerCase().includes(q))&&
   (max==="all"||(p.price>0&&p.price<=Number(max)))&&
   (shop==="all"||p.shop===shop)
  );
@@ -339,36 +544,42 @@ function filtered(){
 }
 
 function card(p){
+ const id=encodeURIComponent(p.id);
+ const image=p.image?
+  `<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:
+  '<div class="photo-placeholder">📦</div>';
+
  return `<article class="card">
- <div class="photo">
-  ${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:"📦"}
-  <button class="heart" onclick="favorite('${esc(p.id)}')">${favorites.includes(p.id)?"❤️":"♡"}</button>
- </div>
- <div class="body">
-  <div class="tag">${esc(p.category)}</div>
-  <h3>${esc(p.name)}</h3>
-  <div class="price">${p.price>0?money(p.price):"Цена не указана"}</div>
-  <div class="price-label">${esc(shopName(p.shop))}</div>
-  <div class="store-count">Предложение партнёрского магазина</div>
-  <span class="ad-label">Реклама</span>
-  <div class="actions">
-   <button class="btn primary" onclick="showOffers('${esc(p.id)}')">К товару</button>
-   <button class="btn light" onclick="compareItem('${esc(p.id)}')">${compared.includes(p.id)?"✓":"⇄"}</button>
+  <div class="photo">
+   ${image}
+   <button class="heart" onclick="favorite('${id}')">${favorites.includes(p.id)?"❤️":"♡"}</button>
   </div>
- </div>
+  <div class="body">
+   <div class="tag">${esc(p.category)}</div>
+   <h3>${esc(p.name)}</h3>
+   <div class="price">${p.price>0?money(p.price):"Цена не указана"}</div>
+   <div class="price-label">${esc(shopName(p.shop))}</div>
+   <div class="store-count">Предложение партнёрского магазина</div>
+   <span class="ad-label">Реклама</span>
+   <div class="actions">
+    <button class="btn primary" onclick="showOffers('${id}')">К товару</button>
+    <button class="btn light" onclick="compareItem('${id}')">${compared.includes(p.id)?"✓":"⇄"}</button>
+   </div>
+  </div>
  </article>`;
 }
 
 function render(){
  if(currentPage!=="catalog")return;
 
- let arr=filtered();
+ const arr=filtered();
 
  document.getElementById("products").innerHTML=arr.length?
-  arr.map(card).join(""):'<div class="empty">Ничего не найдено. Измени запрос или фильтр.</div>';
+  arr.map(card).join(""):
+  '<div class="empty">Ничего не найдено. Измени запрос или фильтр.</div>';
 
  document.getElementById("count").textContent=
-  arr.length+" товаров · загружено "+catalog.length+" из "+(totalCount||"…");
+  arr.length+" показано · загружено "+catalog.length+" из "+(totalCount||"…");
 
  updateMore();
 }
@@ -380,40 +591,52 @@ function setCat(c,b){
  render();
 }
 
-function favorite(id){
- favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+function favorite(encodedId){
+ const id=decodeURIComponent(encodedId);
+ favorites=favorites.includes(id)?
+  favorites.filter(x=>x!==id):[...favorites,id];
  save();
  render();
  if(currentPage==="favorites")page("favorites");
 }
 
-function compareItem(id){
- compared=compared.includes(id)?compared.filter(x=>x!==id):[...compared,id];
+function compareItem(encodedId){
+ const id=decodeURIComponent(encodedId);
+ compared=compared.includes(id)?
+  compared.filter(x=>x!==id):[...compared,id];
  save();
  render();
  if(currentPage==="compare")page("compare");
 }
 
-function showOffers(id){
+function showOffers(encodedId){
+ const id=decodeURIComponent(encodedId);
  const p=catalog.find(x=>x.id===id);
  if(!p)return;
+
+ const link=p.url?
+  `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer sponsored">Перейти в магазин ↗</a>`:
+  '<span class="muted">Ссылка на товар пока недоступна</span>';
 
  document.getElementById("offerTitle").textContent=p.name;
 
  document.getElementById("offerBody").innerHTML=`
- <div style="text-align:center;padding:8px">
- ${p.image?`<img src="${esc(p.image)}" alt="" style="max-width:220px;max-height:180px;object-fit:contain">`:"📦"}
- </div>
- <p><b>${esc(p.category)}</b></p>
- <div class="offer">
-  <div><strong>${esc(shopName(p.shop))}</strong><small>Партнёрское предложение</small></div>
-  <div class="offer-right">
-   <div class="offer-price">${p.price>0?money(p.price):"Цена не указана"}</div>
-   ${p.url?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer sponsored">Перейти в магазин ↗</a>`:""}
+  <div style="text-align:center;padding:8px">
+   ${p.image?`<img src="${esc(p.image)}" alt="" style="max-width:240px;max-height:190px;object-fit:contain">`:"📦"}
   </div>
- </div>
- <div class="legal">${esc(p.legal)}</div>
- <p class="muted">Цена и наличие могут измениться. Проверяй итоговую стоимость на сайте магазина.</p>`;
+  <p><b>${esc(p.category)}</b></p>
+  <div class="offer">
+   <div>
+    <strong>${esc(shopName(p.shop))}</strong>
+    <small>Партнёрское предложение</small>
+   </div>
+   <div class="offer-right">
+    <div class="offer-price">${p.price>0?money(p.price):"Цена не указана"}</div>
+    ${link}
+   </div>
+  </div>
+  <div class="legal">${esc(p.legal)}</div>
+  <p class="muted">Цена и наличие могут измениться. Проверяй итоговую стоимость и условия покупки на сайте магазина.</p>`;
 
  document.getElementById("offers").classList.add("show");
  document.getElementById("offers").scrollIntoView({behavior:"smooth",block:"start"});
@@ -435,7 +658,8 @@ function page(p){
  ["offers","favorites","compare"].forEach(closePanel);
 
  document.getElementById("heading").textContent=
-  p==="favorites"?"Избранное":p==="compare"?"Сравнение товаров":"Каталог товаров";
+  p==="favorites"?"Избранное":
+  p==="compare"?"Сравнение товаров":"Каталог товаров";
 
  if(p==="catalog"){
   render();
@@ -445,10 +669,9 @@ function page(p){
 
  if(p==="favorites"){
   const arr=catalog.filter(x=>favorites.includes(x.id));
-
   document.getElementById("favoriteGrid").innerHTML=arr.length?
-   arr.map(card).join(""):'<div class="empty">Пока пусто. Добавляй товары сердечком.</div>';
-
+   arr.map(card).join(""):
+   '<div class="empty">Пока пусто. Добавляй товары сердечком.</div>';
   document.getElementById("favorites").classList.add("show");
  }
 
@@ -456,15 +679,18 @@ function page(p){
   const arr=catalog.filter(x=>compared.includes(x.id));
 
   document.getElementById("compareBody").innerHTML=arr.length?`
-   <div class="table-wrap"><table>
-   <tr><th>Параметр</th>${arr.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr>
-   <tr><td>Магазин</td>${arr.map(x=>`<td>${esc(shopName(x.shop))}</td>`).join("")}</tr>
-   <tr><td>Категория</td>${arr.map(x=>`<td>${esc(x.category)}</td>`).join("")}</tr>
-   <tr><td>Цена</td>${arr.map(x=>`<td><b>${x.price>0?money(x.price):"—"}</b></td>`).join("")}</tr>
-   </table></div>
+   <div class="table-wrap">
+    <table>
+     <tr><th>Параметр</th>${arr.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr>
+     <tr><td>Магазин</td>${arr.map(x=>`<td>${esc(shopName(x.shop))}</td>`).join("")}</tr>
+     <tr><td>Категория</td>${arr.map(x=>`<td>${esc(x.category)}</td>`).join("")}</tr>
+     <tr><td>Цена</td>${arr.map(x=>`<td><b>${x.price>0?money(x.price):"—"}</b></td>`).join("")}</tr>
+    </table>
+   </div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-   ${arr.map(x=>`<button class="btn light" onclick="compareItem('${esc(x.id)}')">Убрать товар</button>`).join("")}
-   </div>`:'<div class="empty">Добавь товары в сравнение кнопкой ⇄ в карточке.</div>';
+    ${arr.map(x=>`<button class="btn light" onclick="compareItem('${encodeURIComponent(x.id)}')">Убрать товар</button>`).join("")}
+   </div>`:
+   '<div class="empty">Добавь товары в сравнение кнопкой ⇄ в карточке.</div>';
 
   document.getElementById("compare").classList.add("show");
  }

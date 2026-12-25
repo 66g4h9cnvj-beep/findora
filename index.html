@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -142,10 +143,6 @@ nav{display:none}
   <option value="all">Все магазины</option>
   <option value="Ozon">Ozon</option>
   <option value="Wildberries">Wildberries</option>
-  <option value="Яндекс Маркет">Яндекс Маркет</option>
-  <option value="Lamoda">Lamoda</option>
-  <option value="Sportmaster">Sportmaster</option>
-  <option value="Letu">ЛЭТУАЛЬ</option>
  </select>
 </div>
 
@@ -194,6 +191,7 @@ nav{display:none}
 const API="https://findora-ai.tyhv4przjp.workers.dev";
 const SOURCE_ID=26552;
 const LIMIT=50;
+const MARKETS=["ozon","wildberries"];
 
 let catalog=[];
 let category="Все";
@@ -223,8 +221,6 @@ function money(v){
  return Number(v).toLocaleString("ru-RU")+" ₽";
 }
 function shopName(s){
- if(s==="Letu")return "ЛЭТУАЛЬ";
- if(s==="Sportmaster")return "Спортмастер";
  return s||"Магазин";
 }
 function mapCategory(raw){
@@ -256,55 +252,92 @@ function minPrice(p){return p.price||0}
 async function loadProducts(){
  if(loading)return;
  if(catalog.length>=totalCount&&totalCount>0)return;
+
  loading=true;
  updateMore();
+
  if(!catalog.length){
-  document.getElementById("products").innerHTML='<div class="status">Загружаем реальные товары FINDORA...</div>';
+  document.getElementById("products").innerHTML=
+   '<div class="status">Загружаем реальные товары FINDORA...</div>';
  }
+
  try{
-  const url=API+"/api/products?source_id="+SOURCE_ID+"&page="+apiPage+"&limit="+LIMIT;
-  const response=await fetch(url,{cache:"no-store"});
-  if(!response.ok)throw new Error("Ошибка сервера: "+response.status);
-  const data=await response.json();
-  if(!data.success||!Array.isArray(data.items))throw new Error("Сервер вернул неверный формат данных");
-  const incoming=data.items.map(normalize);
+  const results=await Promise.all(MARKETS.map(async market=>{
+   const url=API+"/api/products?source_id="+SOURCE_ID+
+    "&marketplace="+market+"&page="+apiPage+"&limit="+LIMIT;
+
+   const response=await fetch(url,{cache:"no-store"});
+   if(!response.ok){
+    throw new Error("Ошибка сервера "+market+": "+response.status);
+   }
+
+   const data=await response.json();
+
+   if(!data.success||!Array.isArray(data.items)){
+    throw new Error("Ошибка получения товаров "+market);
+   }
+
+   return data;
+  }));
+
+  const incoming=results.flatMap(data=>data.items).map(normalize);
   const known=new Set(catalog.map(x=>x.id));
-  incoming.forEach(p=>{if(!known.has(p.id))catalog.push(p)});
-  totalCount=Number(data.total_count)||catalog.length;
+
+  incoming.forEach(p=>{
+   if(!known.has(p.id)){
+    catalog.push(p);
+    known.add(p.id);
+   }
+  });
+
+  totalCount=results.reduce((sum,data)=>
+   sum+(Number(data.total_count)||0),0);
+
   apiPage++;
   loadError="";
   render();
+
  }catch(e){
   loadError=e.message||"Не удалось загрузить товары";
+
   document.getElementById("products").innerHTML=
-   '<div class="empty">Не удалось загрузить каталог.<br>'+esc(loadError)+'<br><br><button class="btn primary" onclick="loadProducts()">Повторить загрузку</button></div>';
+   '<div class="empty">Не удалось загрузить каталог.<br>'+
+   esc(loadError)+
+   '<br><br><button class="btn primary" onclick="loadProducts()">Повторить загрузку</button></div>';
+
  }finally{
   loading=false;
   updateMore();
  }
 }
+
 function updateMore(){
  const b=document.getElementById("more");
  b.style.display=(catalog.length<totalCount&&!loadError)?"inline-block":"none";
  b.disabled=loading;
  b.textContent=loading?"Загружаем...":"Показать ещё товары";
 }
+
 function filtered(){
  const q=document.getElementById("q").value.toLowerCase().trim();
  const max=document.getElementById("max").value;
  const shop=document.getElementById("shop").value;
+
  let arr=catalog.filter(p=>
   (category==="Все"||p.group===category)&&
   (p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||p.shop.toLowerCase().includes(q))&&
   (max==="all"||(p.price>0&&p.price<=Number(max)))&&
   (shop==="all"||p.shop===shop)
  );
+
  const sort=document.getElementById("sort").value;
  if(sort==="cheap")arr.sort((a,b)=>a.price-b.price);
  if(sort==="expensive")arr.sort((a,b)=>b.price-a.price);
  if(sort==="name")arr.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+
  return arr;
 }
+
 function card(p){
  return `<article class="card">
  <div class="photo">
@@ -325,37 +358,48 @@ function card(p){
  </div>
  </article>`;
 }
+
 function render(){
  if(currentPage!=="catalog")return;
+
  let arr=filtered();
+
  document.getElementById("products").innerHTML=arr.length?
   arr.map(card).join(""):'<div class="empty">Ничего не найдено. Измени запрос или фильтр.</div>';
+
  document.getElementById("count").textContent=
   arr.length+" товаров · загружено "+catalog.length+" из "+(totalCount||"…");
+
  updateMore();
 }
+
 function setCat(c,b){
  category=c;
  document.querySelectorAll(".categories button").forEach(x=>x.classList.remove("active"));
  b.classList.add("active");
  render();
 }
+
 function favorite(id){
  favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
  save();
  render();
  if(currentPage==="favorites")page("favorites");
 }
+
 function compareItem(id){
  compared=compared.includes(id)?compared.filter(x=>x!==id):[...compared,id];
  save();
  render();
  if(currentPage==="compare")page("compare");
 }
+
 function showOffers(id){
  const p=catalog.find(x=>x.id===id);
  if(!p)return;
+
  document.getElementById("offerTitle").textContent=p.name;
+
  document.getElementById("offerBody").innerHTML=`
  <div style="text-align:center;padding:8px">
  ${p.image?`<img src="${esc(p.image)}" alt="" style="max-width:220px;max-height:180px;object-fit:contain">`:"📦"}
@@ -370,33 +414,47 @@ function showOffers(id){
  </div>
  <div class="legal">${esc(p.legal)}</div>
  <p class="muted">Цена и наличие могут измениться. Проверяй итоговую стоимость на сайте магазина.</p>`;
+
  document.getElementById("offers").classList.add("show");
  document.getElementById("offers").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function closePanel(id){document.getElementById(id).classList.remove("show")}
+
+function closePanel(id){
+ document.getElementById(id).classList.remove("show");
+}
+
 function page(p){
  currentPage=p;
+
  document.getElementById("hero").style.display=p==="catalog"?"block":"none";
  document.getElementById("categories").style.display=p==="catalog"?"flex":"none";
  document.getElementById("filters").style.display=p==="catalog"?"flex":"none";
  document.getElementById("products").style.display=p==="catalog"?"grid":"none";
  document.querySelector(".more-wrap").style.display=p==="catalog"?"block":"none";
+
  ["offers","favorites","compare"].forEach(closePanel);
+
  document.getElementById("heading").textContent=
   p==="favorites"?"Избранное":p==="compare"?"Сравнение товаров":"Каталог товаров";
+
  if(p==="catalog"){
   render();
   window.scrollTo({top:0,behavior:"smooth"});
   return;
  }
+
  if(p==="favorites"){
   const arr=catalog.filter(x=>favorites.includes(x.id));
+
   document.getElementById("favoriteGrid").innerHTML=arr.length?
    arr.map(card).join(""):'<div class="empty">Пока пусто. Добавляй товары сердечком.</div>';
+
   document.getElementById("favorites").classList.add("show");
  }
+
  if(p==="compare"){
   const arr=catalog.filter(x=>compared.includes(x.id));
+
   document.getElementById("compareBody").innerHTML=arr.length?`
    <div class="table-wrap"><table>
    <tr><th>Параметр</th>${arr.map(x=>`<th>${esc(x.name)}</th>`).join("")}</tr>
@@ -407,10 +465,13 @@ function page(p){
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
    ${arr.map(x=>`<button class="btn light" onclick="compareItem('${esc(x.id)}')">Убрать товар</button>`).join("")}
    </div>`:'<div class="empty">Добавь товары в сравнение кнопкой ⇄ в карточке.</div>';
+
   document.getElementById("compare").classList.add("show");
  }
+
  window.scrollTo({top:0,behavior:"smooth"});
 }
+
 render();
 loadProducts();
 </script>

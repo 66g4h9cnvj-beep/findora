@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10172b">
 <meta name="takprodam-verification" content="8ae62ede-a6b2-4ba0-81a3-0bf0c950016b">
-<title>FINDORA — Умный поиск товаров</title>
+<title>FINDORA — Поиск и сравнение товаров</title>
 <style>
 :root{
  --bg:#f4f6fb;--white:#fff;--ink:#17213a;--muted:#8992a7;
@@ -25,7 +25,6 @@ header{position:sticky;top:0;z-index:30;background:#ffffffed;backdrop-filter:blu
 .search:focus-within{background:white;border-color:#b9c7ff;box-shadow:0 0 0 3px #4169ff12}
 .search input{width:100%;min-width:0;padding:14px 16px;border:0;outline:0;background:transparent}
 .search button{border:0;background:var(--blue);color:white;padding:0 18px;font-weight:800;white-space:nowrap}
-.search #aiSearchBtn{background:#17213a;padding:0 15px}
 .top-action{border:0;background:none;color:#4c5873;font-weight:750;white-space:nowrap}
 .top-action:hover{color:var(--blue)}
 main{max-width:1280px;margin:auto;padding:25px 22px 110px}
@@ -98,12 +97,6 @@ main{max-width:1280px;margin:auto;padding:25px 22px 110px}
 .compare-summary{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
 .summary-chip{padding:11px 14px;background:#f3f5fb;border-radius:11px;font-size:12px;color:#5a6680}
 .summary-chip b{color:var(--ink)}
-#aiResults{display:none;background:white;border:1px solid var(--line);border-radius:19px;padding:20px;margin:20px 0}
-#aiResults.show{display:block}
-.ai-intro{font-size:13px;line-height:1.6;color:#68738a;margin:0 0 16px}
-.ai-reason{font-size:12px;color:#4169ff;background:#f1f4ff;padding:10px 12px;border-radius:9px;margin-top:9px;line-height:1.5}
-.ai-state{text-align:center;padding:25px 12px;color:#68738a;line-height:1.6}
-.ai-error{color:#a33}
 footer{background:var(--dark);color:#aab3c8;text-align:center;padding:32px 18px;font-size:12px}
 footer .logo{color:#8da4ff}
 footer .logo span{color:white}
@@ -135,7 +128,6 @@ nav{display:none}
  .panel{padding:13px}
  .offer{align-items:flex-start}
  .offer-price{font-size:17px}
- #aiResults{padding:13px}
  nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:30}
  nav button{border:0;background:none;color:#65718a;font-size:10px}
  nav b{display:block;font-size:20px;margin-bottom:3px}
@@ -147,9 +139,8 @@ nav{display:none}
  <div class="top">
   <div class="logo">FIN<span>DORA</span></div>
   <div class="search">
-   <input id="q" placeholder="Найти товар или модель..." oninput="render()" onkeydown="if(event.key==='Enter')aiSearch()">
+   <input id="q" placeholder="Найти товар или модель..." oninput="render()" onkeydown="if(event.key==='Enter')render()">
    <button onclick="render()">Найти</button>
-   <button id="aiSearchBtn" onclick="aiSearch()">✦ ИИ-подбор</button>
   </div>
   <button class="top-action" onclick="page('favorites')">♡ Избранное</button>
   <button class="top-action" onclick="page('compare')">⇄ Сравнить <span id="compareCount"></span></button>
@@ -159,11 +150,11 @@ nav{display:none}
 <main>
  <section class="hero" id="hero">
   <div class="hero-content">
-   <span class="hero-label">✦ FINDORA MARKET</span>
+   <span class="hero-label">FINDORA MARKET</span>
    <h1>Находи лучшее.<br>Покупай умнее.</h1>
    <p>Ты выбираешь — FINDORA помогает сравнить предложения и найти подходящий товар.</p>
    <div class="hero-bottom">
-    <span>✦ Ozon</span><span>✦ Wildberries</span><span>✦ ИИ-подбор</span>
+    <span>✦ Ozon</span><span>✦ Wildberries</span><span>⇄ Сравнение цен</span>
    </div>
   </div>
   <div class="hero-note">ОДИН ПОИСК — БОЛЬШЕ ВЫБОРА</div>
@@ -203,14 +194,6 @@ nav{display:none}
    <option value="Wildberries">Wildberries</option>
   </select>
  </div>
-
- <section id="aiResults">
-  <div class="panel-head">
-   <h2>✦ FINDORA AI</h2>
-   <button class="btn light" onclick="closeAi()">Закрыть ✕</button>
-  </div>
-  <div id="aiContent"></div>
- </section>
 
  <div class="grid" id="products"><div class="status">Загружаем реальные товары FINDORA...</div></div>
  <div class="more-wrap"><button class="btn primary" id="more" onclick="loadProducts()">Показать ещё товары</button></div>
@@ -264,7 +247,6 @@ let marketPages={ozon:1,wildberries:1};
 let marketDone={ozon:false,wildberries:false};
 let totalCount=0;
 let loadedCounts={ozon:0,wildberries:0};
-let aiLoading=false;
 
 function readStorage(key){
  try{
@@ -461,7 +443,6 @@ function showOffers(encodedId){
  document.getElementById("offers").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function closePanel(id){document.getElementById(id).classList.remove("show")}
-function closeAi(){document.getElementById("aiResults").classList.remove("show")}
 function compareView(){
  const arr=catalog.filter(x=>compared.includes(x.id));
  if(!arr.length)return '<div class="empty">Добавь товары в сравнение кнопкой ⇄ в карточке.</div>';
@@ -487,7 +468,6 @@ function page(p){
  document.getElementById("products").style.display=p==="catalog"?"grid":"none";
  document.querySelector(".more-wrap").style.display=p==="catalog"?"block":"none";
  ["offers","favorites","compare"].forEach(closePanel);
- closeAi();
  document.getElementById("heading").textContent=p==="favorites"?"Избранное":p==="compare"?"Сравнение товаров":"Каталог товаров";
  if(p==="catalog"){render();window.scrollTo({top:0,behavior:"smooth"});return}
  if(p==="favorites"){
@@ -500,104 +480,6 @@ function page(p){
   document.getElementById("compare").classList.add("show");
  }
  window.scrollTo({top:0,behavior:"smooth"});
-}
-
-/* FINDORA AI — умный подбор среди загруженных товаров */
-async function aiSearch(){
- if(aiLoading)return;
-
- const query=document.getElementById("q").value.trim();
- const panel=document.getElementById("aiResults");
- const content=document.getElementById("aiContent");
-
- if(!query){
-  alert("Напиши, какой товар ты ищешь.");
-  document.getElementById("q").focus();
-  return;
- }
-
- panel.classList.add("show");
- panel.scrollIntoView({behavior:"smooth",block:"start"});
-
- if(!catalog.length){
-  content.innerHTML='<div class="ai-state">Сначала загружаем каталог товаров...</div>';
-  await loadProducts();
- }
-
- if(!catalog.length){
-  content.innerHTML='<div class="ai-state">Пока нет товаров для подбора. Попробуй немного позже.</div>';
-  return;
- }
-
- aiLoading=true;
- const btn=document.getElementById("aiSearchBtn");
- btn.disabled=true;
- btn.textContent="Подбираем...";
-
- content.innerHTML='<div class="ai-state">✦ FINDORA AI анализирует товары и подбирает варианты...</div>';
-
- try{
-  const words=query.toLowerCase().split(/\s+/).filter(w=>w.length>2);
-
-  const candidates=catalog.map(p=>({
-   ...p,
-   title:p.name,
-   marketplace:p.shop,
-   category:p.category
-  }));
-
-  candidates.sort((a,b)=>{
-   const score=p=>words.reduce((n,w)=>
-    n+(p.name.toLowerCase().includes(w)?3:0)+
-    (p.category.toLowerCase().includes(w)?2:0),0);
-   return score(b)-score(a);
-  });
-
-  const selected=candidates.slice(0,40);
-
-  const response=await fetch(API+"/api/ai-search",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    query:query,
-    products:selected
-   })
-  });
-
-  const data=await response.json();
-
-  if(!response.ok||!data.success){
-   throw new Error(data.error||"Не удалось выполнить ИИ-подбор");
-  }
-
-  if(!Array.isArray(data.matches)||!data.matches.length){
-   content.innerHTML='<div class="ai-state">Не удалось найти подходящие товары. Попробуй изменить запрос.</div>';
-   return;
-  }
-
-  content.innerHTML=`
-   <p class="ai-intro">${esc(data.summary||"Вот товары, которые могут подойти под твой запрос.")}</p>
-   <div class="grid">
-    ${data.matches.map(item=>{
-     const p=item.product;
-     if(!p||!p.id)return "";
-     return `<div>${card(p)}<div class="ai-reason">✦ Почему подходит: ${esc(item.reason||"Подходит под твой запрос.")}</div></div>`;
-    }).join("")}
-   </div>
-  `;
-
- }catch(error){
-  content.innerHTML=`
-   <div class="ai-state ai-error">
-    Не удалось выполнить ИИ-подбор.<br>
-    ${esc(error.message||"Неизвестная ошибка")}<br><br>
-    Попробуй ещё раз немного позже.
-   </div>`;
- }finally{
-  aiLoading=false;
-  btn.disabled=false;
-  btn.textContent="✦ ИИ-подбор";
- }
 }
 
 render();

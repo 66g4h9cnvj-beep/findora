@@ -482,8 +482,169 @@ function page(p){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
+
+// FINDORA: расширенная карточка и сравнение
+const extraStyle = document.createElement("style");
+extraStyle.textContent = `
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.detail-fact{background:#f5f7fc;padding:13px;border-radius:12px;min-width:0}
+.detail-fact small{display:block;color:#8992a7;font-size:11px;margin-bottom:5px}
+.detail-fact b{font-size:14px;overflow-wrap:anywhere}
+.detail-review{background:#f5f7fc;border-radius:13px;padding:15px;margin-top:16px;line-height:1.6}
+.detail-review h3{margin:0 0 7px;font-size:16px}
+.detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+.compare-table{min-width:620px}
+.compare-table td{min-width:125px}
+.compare-best{color:#159b65;font-weight:900}
+@media(max-width:650px){.detail-grid{gap:7px}.detail-fact{padding:10px}}
+`;
+document.head.appendChild(extraStyle);
+
+function normalize(p,market){
+ const shop=String(p.marketplace_title||p.store_title||
+  (market==="ozon"?"Ozon":"Wildberries"));
+ const rawId=String(p.id||p.product_id||"");
+ return {
+  id:shop.toLowerCase()+":"+rawId,
+  name:String(p.title||"Товар без названия"),
+  category:String(p.product_category||"Другие товары"),
+  group:mapCategory(p.product_category),
+  shop,
+  price:Number(p.price)||0,
+  image:safeUrl(p.image_url),
+  url:safeUrl(p.tracking_link||p.external_link),
+  legal:String(p.legal_text||"Реклама"),
+  sku:String(p.product_sku||p.sku||""),
+  productId:String(p.product_id||""),
+  discount:Number(p.discount_percent)||0,
+  commission:Number(p.commission)||0
+ };
+}
+
+function card(p){
+ const id=encodeURIComponent(p.id);
+ const image=p.image
+  ?`<img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`
+  :'<div class="photo-placeholder">📦</div>';
+
+ return `<article class="card">
+  <div class="photo">${image}
+   <button class="heart" onclick="favorite('${id}')">${favorites.includes(p.id)?"❤️":"♡"}</button>
+  </div>
+  <div class="body">
+   <div class="tag">${esc(p.category)}</div>
+   <h3>${esc(p.name)}</h3>
+   <div class="price">${p.price>0?money(p.price):"Цена не указана"}</div>
+   <div class="price-label">${esc(shopName(p.shop))}</div>
+   ${p.discount>0?`<div class="store-count">Скидка ${p.discount}%</div>`:""}
+   <span class="ad-label">Реклама</span>
+   <div class="actions">
+    <button class="btn primary" onclick="showOffers('${id}')">Подробнее</button>
+    <button class="btn light" onclick="compareItem('${id}')">${compared.includes(p.id)?"✓":"⇄"}</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function showOffers(encodedId){
+ const id=decodeURIComponent(encodedId);
+ const p=catalog.find(x=>x.id===id);
+ if(!p)return;
+
+ const link=p.url
+  ?`<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer sponsored">Перейти в магазин ↗</a>`
+  :"<span>Ссылка пока недоступна</span>";
+
+ const facts=[
+  ["Маркетплейс",shopName(p.shop)],
+  ["Категория",p.category],
+  ["Цена",p.price>0?money(p.price):"Нет данных"],
+  ["Скидка",p.discount>0?p.discount+"%":"Нет данных"],
+  ["Комиссия партнёра",p.commission>0?money(p.commission):"Нет данных"],
+  ["Артикул SKU",p.sku||"Нет данных"],
+  ["ID товара",p.productId||"Нет данных"]
+ ];
+
+ document.getElementById("offerTitle").textContent="Разбор товара";
+ document.getElementById("offerBody").innerHTML=`
+  <div style="text-align:center;padding:8px">
+   ${p.image?`<img src="${esc(p.image)}" alt="" style="max-width:240px;max-height:190px;object-fit:contain">`:"📦"}
+  </div>
+  <h3>${esc(p.name)}</h3>
+  <div class="detail-grid">
+   ${facts.map(f=>`<div class="detail-fact"><small>${esc(f[0])}</small><b>${esc(f[1])}</b></div>`).join("")}
+  </div>
+  <div class="detail-review">
+   <h3>Отзывы покупателей</h3>
+   Пока не подключён источник отзывов.
+   Мы не будем придумывать оценки, плюсы и минусы.
+  </div>
+  <div class="detail-actions">${link}</div>
+  <div class="legal">${esc(p.legal)}</div>
+  <p style="color:#8992a7;font-size:12px">
+   Цена и наличие могут измениться. Проверяй условия покупки в магазине.
+  </p>
+ `;
+ document.getElementById("offers").classList.add("show");
+ document.getElementById("offers").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function compareView(){
+ const arr=catalog.filter(x=>compared.includes(x.id));
+ if(!arr.length)return '<div class="empty">Добавь товары в сравнение кнопкой ⇄ в карточке.</div>';
+
+ const prices=arr.map(x=>x.price).filter(x=>x>0);
+ const cheapest=prices.length?Math.min(...prices):0;
+ const mostExpensive=prices.length?Math.max(...prices):0;
+ const bestDiscount=Math.max(0,...arr.map(x=>x.discount));
+ const bestCommission=Math.max(0,...arr.map(x=>x.commission));
+
+ function row(title,fn){
+  return `<tr><td>${title}</td>${arr.map(x=>`<td>${fn(x)}</td>`).join("")}</tr>`;
+ }
+
+ return `
+  <div class="table-wrap">
+   <table class="compare-table">
+    <tr>
+     <th>Параметр</th>
+     ${arr.map(x=>`<th>
+      <div class="compare-product">
+       ${x.image?`<img src="${esc(x.image)}" alt="">`:"📦"}
+       <strong>${esc(x.name)}</strong>
+       <button class="btn light compare-remove" onclick="compareItem('${encodeURIComponent(x.id)}')">Убрать ✕</button>
+      </div>
+     </th>`).join("")}
+    </tr>
+    ${row("Маркетплейс",x=>esc(shopName(x.shop)))}
+    ${row("Категория",x=>esc(x.category))}
+    ${row("Цена",x=>`<b class="${x.price===cheapest&&x.price>0?"compare-best":""}">${x.price>0?money(x.price):"Нет данных"}</b>`)}
+    ${row("Скидка",x=>x.discount>0?x.discount+"%":"Нет данных")}
+    ${row("Комиссия партнёра",x=>x.commission>0?money(x.commission):"Нет данных")}
+    ${row("Артикул SKU",x=>esc(x.sku||"Нет данных"))}
+    ${row("ID товара",x=>esc(x.productId||"Нет данных"))}
+    ${row("Отзывы",x=>"Источник не подключён")}
+    ${row("Ссылка",x=>x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener sponsored">Открыть ↗</a>`:"Недоступна")}
+   </table>
+  </div>
+  <div class="compare-summary">
+   ${prices.length?`
+    <div class="summary-chip">Самая низкая цена: <b>${money(cheapest)}</b></div>
+    <div class="summary-chip">Разница в цене: <b>${money(mostExpensive-cheapest)}</b></div>
+   `:""}
+   ${bestDiscount>0?`<div class="summary-chip">Максимальная скидка: <b>${bestDiscount}%</b></div>`:""}
+   ${bestCommission>0?`<div class="summary-chip">Максимальная комиссия: <b>${money(bestCommission)}</b></div>`:""}
+  </div>
+  <p style="color:#8992a7;font-size:12px;margin-top:15px">
+   Сравнение основано на данных партнёрского каталога.
+   Отсутствующие характеристики и отзывы не выдумываются.
+  </p>
+ `;
+}
+
 render();
 loadProducts();
+
 </script>
 </body>
 </html>
